@@ -142,6 +142,11 @@ BROWSER_BOT = _first_existing(
     HOME / "Github All Repositories/ivac-dgepay-confirm",
 ) or (HOME / "GitHub Repository/ivac-dgepay-confirm")
 
+INVOICE = _first_existing(
+    HOME / "GitHub Repository/invoice-to-agent",
+    HOME / "Github All Repositories/invoice-to-agent",
+) or (HOME / "GitHub Repository/invoice-to-agent")
+
 PHONE_MGR = PDF_ROOT / "T phone_manager"
 
 CSS = """
@@ -619,6 +624,17 @@ def build_tools() -> list[Tool]:
             url="http://127.0.0.1:8771",
             env_extra={"CHECKOUT_NO_BROWSER": "1"},
         ),
+        Tool(
+            id="invoice_to_agent",
+            name="Invoice to Agent",
+            subtitle="localhost:8765",
+            kind="daemon",
+            icon="x-office-document-symbolic",
+            match="invoice_to_agent.py",
+            start_cmd=["bash", str(INVOICE / "run_invoice_to_agent.sh")],
+            cwd=INVOICE,
+            required=[INVOICE / "run_invoice_to_agent.sh"],
+        ),
     ]
     return tools
 
@@ -658,7 +674,13 @@ GROUPS: list[ToolGroup] = [
         id="files",
         title="PDF / Phone",
         style="group-files",
-        tool_ids=["pdf_mapper", "pdf_upload", "folder_rename", "phone_manager"],
+        tool_ids=[
+            "pdf_mapper",
+            "pdf_upload",
+            "folder_rename",
+            "phone_manager",
+            "invoice_to_agent",
+        ],
         collapsible=True,
         default_expanded=False,
     ),
