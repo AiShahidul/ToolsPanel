@@ -134,7 +134,7 @@ if ON_LAPTOP:
     ARRANGE_ICON = "web-browser-symbolic"
 else:
     ARRANGE_SCRIPT = "Browser-Auto-Arrange.sh"
-    ARRANGE_SUBTITLE = "Chrome×7 + Edge×7"
+    ARRANGE_SUBTITLE = "Edge × 14"
     ARRANGE_ICON = "chrome-icon.svg"
 
 BROWSER_BOT = _first_existing(
