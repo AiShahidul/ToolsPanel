@@ -142,6 +142,11 @@ BROWSER_BOT = _first_existing(
     HOME / "Github All Repositories/ivac-dgepay-confirm",
 ) or (HOME / "GitHub Repository/ivac-dgepay-confirm")
 
+LINK_QUEUE = _first_existing(
+    HOME / "GitHub Repository/link-queue",
+    HOME / "Github All Repositories/link-queue",
+) or (HOME / "GitHub Repository/link-queue")
+
 INVOICE = _first_existing(
     HOME / "GitHub Repository/invoice-to-agent",
     HOME / "Github All Repositories/invoice-to-agent",
@@ -596,6 +601,17 @@ def build_tools() -> list[Tool]:
             required=[BROWSER_ARRANGE / ARRANGE_SCRIPT],
         ),
         Tool(
+            id="link_queue",
+            name="Link Queue",
+            subtitle="localhost:8792",
+            kind="daemon",
+            icon="insert-link-symbolic",
+            match="link-queue/queue_server.py",
+            start_cmd=[str(SOLVER_PY), str(LINK_QUEUE / "queue_server.py")],
+            cwd=LINK_QUEUE,
+            required=[LINK_QUEUE / "queue_server.py"],
+        ),
+        Tool(
             id="browser_bot",
             name="Payment Browser Bot",
             subtitle="localhost:8787",
@@ -658,7 +674,7 @@ GROUPS: list[ToolGroup] = [
         id="payment",
         title="Payment browsers",
         style="group-payment",
-        tool_ids=["browser_arrange", "browser_bot", "checkout_solver"],
+        tool_ids=["browser_arrange", "link_queue", "browser_bot", "checkout_solver"],
         collapsible=False,
         default_expanded=True,
     ),
