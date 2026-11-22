@@ -148,9 +148,10 @@ LINK_QUEUE = _first_existing(
 ) or (HOME / "GitHub Repository/link-queue")
 
 INVOICE = _first_existing(
+    HOME / "GitHub Repository/invoice to agent",
     HOME / "GitHub Repository/invoice-to-agent",
     HOME / "Github All Repositories/invoice-to-agent",
-) or (HOME / "GitHub Repository/invoice-to-agent")
+) or (HOME / "GitHub Repository/invoice to agent")
 
 PHONE_MGR = PDF_ROOT / "T phone_manager"
 
