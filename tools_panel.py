@@ -53,42 +53,69 @@ ICON_THEME_DIR = APP_ROOT / "icons"
 ICON_NAME = APP_ID
 
 
-def _tool_icon_widget(icon: str) -> Gtk.Widget:
-    """Theme icon or brand file (png/svg) centered on a readable tile."""
+def _resolve_icon_path(icon: str) -> Path | None:
     path = Path(icon)
     if not path.is_absolute():
         cand = ICON_THEME_DIR / icon
         if cand.is_file():
-            path = cand
-    is_brand = path.is_file() and path.suffix.lower() in {
-        ".png",
-        ".svg",
-        ".jpg",
-        ".jpeg",
-        ".webp",
-    }
-    if is_brand:
+            return cand
+        return None
+    return path if path.is_file() else None
+
+
+def _single_icon_image(icon: str, pixel: int = 26) -> tuple[Gtk.Widget, bool]:
+    """Return (image widget, is_brand_file)."""
+    path = _resolve_icon_path(icon)
+    is_brand = bool(
+        path is not None
+        and path.suffix.lower() in {".png", ".svg", ".jpg", ".jpeg", ".webp"}
+    )
+    if is_brand and path is not None:
         image = Gtk.Image.new_from_file(str(path))
-        image.set_pixel_size(26)
+        image.set_pixel_size(pixel)
     else:
         image = Gtk.Image.new_from_icon_name(icon)
-        image.set_pixel_size(20)
-
+        image.set_pixel_size(max(18, pixel - 6))
     image.set_halign(Gtk.Align.CENTER)
     image.set_valign(Gtk.Align.CENTER)
+    return image, is_brand
 
-    # CenterBox keeps the logo in the middle of the square tile.
-    tile = Gtk.CenterBox()
-    tile.add_css_class("tool-icon")
-    if is_brand:
-        tile.add_css_class("tool-icon-brand")
-    tile.set_halign(Gtk.Align.CENTER)
-    tile.set_valign(Gtk.Align.CENTER)
-    tile.set_hexpand(False)
-    tile.set_vexpand(False)
-    tile.set_size_request(38, 38)
-    tile.set_center_widget(image)
-    return tile
+
+def _tool_icon_widget(icon: str | list[str]) -> Gtk.Widget:
+    """One or more theme/brand icons on a readable tile (dual logos for Queue etc.)."""
+    icons = icon if isinstance(icon, list) else [icon]
+    icons = [i for i in icons if i]
+    if not icons:
+        icons = ["application-x-executable-symbolic"]
+
+    if len(icons) == 1:
+        image, is_brand = _single_icon_image(icons[0], 26)
+        tile = Gtk.CenterBox()
+        tile.add_css_class("tool-icon")
+        if is_brand:
+            tile.add_css_class("tool-icon-brand")
+        tile.set_halign(Gtk.Align.CENTER)
+        tile.set_valign(Gtk.Align.CENTER)
+        tile.set_hexpand(False)
+        tile.set_vexpand(False)
+        tile.set_size_request(38, 38)
+        tile.set_center_widget(image)
+        return tile
+
+    # Dual / multi brand marks side-by-side
+    row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
+    row.add_css_class("tool-icon")
+    row.add_css_class("tool-icon-brand")
+    row.add_css_class("tool-icon-multi")
+    row.set_halign(Gtk.Align.CENTER)
+    row.set_valign(Gtk.Align.CENTER)
+    row.set_hexpand(False)
+    row.set_vexpand(False)
+    row.set_size_request(56, 38)
+    for name in icons[:3]:
+        image, _ = _single_icon_image(name, 18)
+        row.append(image)
+    return row
 
 
 def _first_existing(*candidates: Path) -> Path | None:
@@ -131,11 +158,11 @@ ON_LAPTOP = (HOME / "Github All Repositories").is_dir() and not (
 if ON_LAPTOP:
     ARRANGE_SCRIPT = "Browser-Auto-Arrange-Laptop.sh"
     ARRANGE_SUBTITLE = "Edge × 4 · laptop"
-    ARRANGE_ICON = "web-browser-symbolic"
+    ARRANGE_ICON = "edge-mark.svg"
 else:
     ARRANGE_SCRIPT = "Browser-Auto-Arrange.sh"
     ARRANGE_SUBTITLE = "Edge × 14"
-    ARRANGE_ICON = "chrome-icon.svg"
+    ARRANGE_ICON = "edge-mark.svg"
 
 BROWSER_BOT = _first_existing(
     HOME / "GitHub Repository/ivac-dgepay-confirm",
@@ -186,6 +213,10 @@ window {
 .tool-icon-brand {
   background: #f1f3f5;
   color: transparent;
+}
+.tool-icon-multi {
+  padding: 0 5px;
+  min-width: 56px;
 }
 .row-name {
   font-size: 13px;
@@ -436,7 +467,7 @@ class Tool:
     name: str
     subtitle: str
     kind: str  # daemon | oneshot
-    icon: str = "application-x-executable-symbolic"
+    icon: str | list[str] = "application-x-executable-symbolic"
     match: str = ""
     start_cmd: list[str] = field(default_factory=list)
     cwd: Path | None = None
@@ -562,7 +593,7 @@ def build_tools() -> list[Tool]:
         ),
         Tool(
             id="solver",
-            name="IVAC Open Solver",
+            name="Open Solver",
             subtitle="JS Solver 2.0 UI",
             kind="daemon",
             icon="system-run-symbolic",
@@ -573,7 +604,7 @@ def build_tools() -> list[Tool]:
         ),
         Tool(
             id="restart_bot",
-            name="IVAC Restart Bot",
+            name="Bot Restart",
             subtitle="WebHost · one-shot",
             kind="oneshot",
             icon="view-refresh-symbolic",
@@ -583,7 +614,7 @@ def build_tools() -> list[Tool]:
         ),
         Tool(
             id="restart_panel",
-            name="IVAC Restart Panel",
+            name="Panel Restart",
             subtitle="WebHost · one-shot",
             kind="oneshot",
             icon="view-refresh-symbolic",
@@ -593,7 +624,7 @@ def build_tools() -> list[Tool]:
         ),
         Tool(
             id="browser_arrange",
-            name="Browser Auto Arrange",
+            name="Edge Auto Arrange",
             subtitle=ARRANGE_SUBTITLE,
             kind="oneshot",
             icon=ARRANGE_ICON,
@@ -603,10 +634,10 @@ def build_tools() -> list[Tool]:
         ),
         Tool(
             id="update_edge",
-            name="Update Edge Profiles",
-            subtitle="Script + extensions · Edge closed",
+            name="Extension Update",
+            subtitle="Tampermonkey → Edge profiles · Edge closed",
             kind="oneshot",
-            icon="view-refresh-symbolic",
+            icon=["edge-mark.svg", "tampermonkey-mark.svg"],
             start_cmd=["/usr/bin/python3", str(BROWSER_ARRANGE / "update_edge_profiles.py")],
             cwd=BROWSER_ARRANGE,
             required=[BROWSER_ARRANGE / "update_edge_profiles.py"],
@@ -614,26 +645,13 @@ def build_tools() -> list[Tool]:
         Tool(
             id="link_queue",
             name="Link Queue",
-            subtitle="localhost:8792",
+            subtitle="Firebase links · localhost:8792",
             kind="daemon",
-            icon="insert-link-symbolic",
+            icon=["firebase-mark.svg", "payment-link-mark.svg"],
             match="link-queue/queue_server.py",
             start_cmd=[str(SOLVER_PY), str(LINK_QUEUE / "queue_server.py")],
             cwd=LINK_QUEUE,
             required=[LINK_QUEUE / "queue_server.py"],
-        ),
-        Tool(
-            id="browser_bot",
-            name="Payment Browser Bot",
-            subtitle="localhost:8787",
-            kind="daemon",
-            icon="playwright-logo.svg",
-            match=" -m bot",
-            start_cmd=["bash", str(BROWSER_BOT / "Run_Payment_Browser_Bot.sh")],
-            cwd=BROWSER_BOT,
-            required=[BROWSER_BOT / "Run_Payment_Browser_Bot.sh"],
-            url="http://127.0.0.1:8787",
-            env_extra={"PAYMENT_BROWSER_BOT_NO_BROWSER": "1"},
         ),
         Tool(
             id="checkout_solver",
@@ -685,7 +703,7 @@ GROUPS: list[ToolGroup] = [
         id="payment",
         title="Payment browsers",
         style="group-payment",
-        tool_ids=["browser_arrange", "update_edge", "link_queue", "browser_bot", "checkout_solver"],
+        tool_ids=["browser_arrange", "update_edge", "link_queue", "checkout_solver"],
         collapsible=False,
         default_expanded=True,
     ),
