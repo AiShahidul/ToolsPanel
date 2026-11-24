@@ -128,19 +128,25 @@ BROWSER_ARRANGE = _first_existing(
 ON_LAPTOP = (HOME / "Github All Repositories").is_dir() and not (
     HOME / "GitHub Repository"
 ).is_dir()
+# Same Chrome logo and the same button name on both machines.
+# Only the script changes: the laptop grid is 4 windows, the desktop grid is 14.
+ARRANGE_ICON = "chrome-icon.svg"
 if ON_LAPTOP:
     ARRANGE_SCRIPT = "Browser-Auto-Arrange-Laptop.sh"
-    ARRANGE_SUBTITLE = "Edge × 4 · laptop"
-    ARRANGE_ICON = "web-browser-symbolic"
+    ARRANGE_SUBTITLE = "Edge × 4"
 else:
     ARRANGE_SCRIPT = "Browser-Auto-Arrange.sh"
     ARRANGE_SUBTITLE = "Edge × 14"
-    ARRANGE_ICON = "chrome-icon.svg"
 
 BROWSER_BOT = _first_existing(
     HOME / "GitHub Repository/ivac-dgepay-confirm",
     HOME / "Github All Repositories/ivac-dgepay-confirm",
 ) or (HOME / "GitHub Repository/ivac-dgepay-confirm")
+
+LINK_QUEUE = _first_existing(
+    HOME / "GitHub Repository/link-queue",
+    HOME / "Github All Repositories/link-queue",
+) or (HOME / "GitHub Repository/link-queue")
 
 INVOICE = _first_existing(
     HOME / "GitHub Repository/invoice-to-agent",
@@ -509,6 +515,17 @@ class Tool:
 def build_tools() -> list[Tool]:
     tools = [
         Tool(
+            id="link_queue",
+            name="Link Queue",
+            subtitle="localhost:8792",
+            kind="daemon",
+            icon="view-list-symbolic",
+            match="link-queue/queue_server.py",
+            start_cmd=["/usr/bin/python3", str(LINK_QUEUE / "queue_server.py")],
+            cwd=LINK_QUEUE,
+            required=[LINK_QUEUE / "queue_server.py"],
+        ),
+        Tool(
             id="pdf_mapper",
             name="PDF Folder Mapper",
             subtitle="localhost:5057",
@@ -596,19 +613,6 @@ def build_tools() -> list[Tool]:
             required=[BROWSER_ARRANGE / ARRANGE_SCRIPT],
         ),
         Tool(
-            id="browser_bot",
-            name="Payment Browser Bot",
-            subtitle="localhost:8787",
-            kind="daemon",
-            icon="playwright-logo.svg",
-            match=" -m bot",
-            start_cmd=["bash", str(BROWSER_BOT / "Run_Payment_Browser_Bot.sh")],
-            cwd=BROWSER_BOT,
-            required=[BROWSER_BOT / "Run_Payment_Browser_Bot.sh"],
-            url="http://127.0.0.1:8787",
-            env_extra={"PAYMENT_BROWSER_BOT_NO_BROWSER": "1"},
-        ),
-        Tool(
             id="checkout_solver",
             name="Checkout Checker",
             subtitle="localhost:8771",
@@ -658,7 +662,7 @@ GROUPS: list[ToolGroup] = [
         id="payment",
         title="Payment browsers",
         style="group-payment",
-        tool_ids=["browser_arrange", "browser_bot", "checkout_solver"],
+        tool_ids=["link_queue", "browser_arrange", "checkout_solver"],
         collapsible=False,
         default_expanded=True,
     ),

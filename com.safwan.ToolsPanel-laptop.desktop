@@ -1,0 +1,15 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Tools Panel
+Comment=Start / stop desktop tools without a terminal — stays in top bar
+Exec=/usr/bin/python3 "/home/safwan/Github All Repositories/ToolsPanel/tools_panel.py"
+Path=/home/safwan/Github All Repositories/ToolsPanel
+Icon=com.safwan.ToolsPanel
+Terminal=false
+Categories=Utility;System;
+StartupNotify=false
+StartupWMClass=com.safwan.ToolsPanel
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=4
+SingleMainWindow=true
