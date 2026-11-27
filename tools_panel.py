@@ -146,8 +146,12 @@ IVAC = _first_existing(
 SOLVER = IVAC / "main_py_bot/JS Solver 2.0"
 SOLVER_PY = _python_for(IVAC, ".venv", ".venv-linux")
 
+# Old desktop keeps MEGA. This i7 desktop keeps the same tree under
+# "~/GitHub Repository/Browser arrange" (i7 desktop.py). First hit wins,
+# so the other PC still uses MEGA when that folder is there.
 BROWSER_ARRANGE = _first_existing(
     HOME / "MEGA/IVAC Works/Browser arrange",
+    HOME / "GitHub Repository/Browser arrange",
 ) or (HOME / "MEGA/IVAC Works/Browser arrange")
 
 # Desktop checkout is "~/GitHub Repository". This laptop tree is
@@ -155,12 +159,20 @@ BROWSER_ARRANGE = _first_existing(
 ON_LAPTOP = (HOME / "Github All Repositories").is_dir() and not (
     HOME / "GitHub Repository"
 ).is_dir()
+# i7 only when the new script is here and the old MEGA arrange folder is not.
+ON_I7 = (BROWSER_ARRANGE / "i7 desktop.py").is_file() and not (
+    HOME / "MEGA/IVAC Works/Browser arrange"
+).is_dir()
 if ON_LAPTOP:
-    ARRANGE_SCRIPT = "Browser-Auto-Arrange-Laptop.sh"
+    ARRANGE_CMD = ["bash", str(BROWSER_ARRANGE / "Browser-Auto-Arrange-Laptop.sh")]
     ARRANGE_SUBTITLE = "Edge × 4 · laptop"
     ARRANGE_ICON = "edge-mark.svg"
+elif ON_I7:
+    ARRANGE_CMD = ["/usr/bin/python3", str(BROWSER_ARRANGE / "i7 desktop.py")]
+    ARRANGE_SUBTITLE = "Edge × 14 · i7"
+    ARRANGE_ICON = "edge-mark.svg"
 else:
-    ARRANGE_SCRIPT = "Browser-Auto-Arrange.sh"
+    ARRANGE_CMD = ["bash", str(BROWSER_ARRANGE / "Browser-Auto-Arrange.sh")]
     ARRANGE_SUBTITLE = "Edge × 14"
     ARRANGE_ICON = "edge-mark.svg"
 
@@ -628,9 +640,9 @@ def build_tools() -> list[Tool]:
             subtitle=ARRANGE_SUBTITLE,
             kind="oneshot",
             icon=ARRANGE_ICON,
-            start_cmd=["bash", str(BROWSER_ARRANGE / ARRANGE_SCRIPT)],
+            start_cmd=ARRANGE_CMD,
             cwd=BROWSER_ARRANGE,
-            required=[BROWSER_ARRANGE / ARRANGE_SCRIPT],
+            required=[Path(ARRANGE_CMD[-1])],
         ),
         Tool(
             id="update_edge",
