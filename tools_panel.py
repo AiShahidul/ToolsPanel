@@ -53,42 +53,69 @@ ICON_THEME_DIR = APP_ROOT / "icons"
 ICON_NAME = APP_ID
 
 
-def _tool_icon_widget(icon: str) -> Gtk.Widget:
-    """Theme icon or brand file (png/svg) centered on a readable tile."""
+def _resolve_icon_path(icon: str) -> Path | None:
     path = Path(icon)
     if not path.is_absolute():
         cand = ICON_THEME_DIR / icon
         if cand.is_file():
-            path = cand
-    is_brand = path.is_file() and path.suffix.lower() in {
-        ".png",
-        ".svg",
-        ".jpg",
-        ".jpeg",
-        ".webp",
-    }
-    if is_brand:
+            return cand
+        return None
+    return path if path.is_file() else None
+
+
+def _single_icon_image(icon: str, pixel: int = 26) -> tuple[Gtk.Widget, bool]:
+    """Return (image widget, is_brand_file)."""
+    path = _resolve_icon_path(icon)
+    is_brand = bool(
+        path is not None
+        and path.suffix.lower() in {".png", ".svg", ".jpg", ".jpeg", ".webp"}
+    )
+    if is_brand and path is not None:
         image = Gtk.Image.new_from_file(str(path))
-        image.set_pixel_size(26)
+        image.set_pixel_size(pixel)
     else:
         image = Gtk.Image.new_from_icon_name(icon)
-        image.set_pixel_size(20)
-
+        image.set_pixel_size(max(18, pixel - 6))
     image.set_halign(Gtk.Align.CENTER)
     image.set_valign(Gtk.Align.CENTER)
+    return image, is_brand
 
-    # CenterBox keeps the logo in the middle of the square tile.
-    tile = Gtk.CenterBox()
-    tile.add_css_class("tool-icon")
-    if is_brand:
-        tile.add_css_class("tool-icon-brand")
-    tile.set_halign(Gtk.Align.CENTER)
-    tile.set_valign(Gtk.Align.CENTER)
-    tile.set_hexpand(False)
-    tile.set_vexpand(False)
-    tile.set_size_request(38, 38)
-    tile.set_center_widget(image)
-    return tile
+
+def _tool_icon_widget(icon: str | list[str]) -> Gtk.Widget:
+    """One or more theme/brand icons on a readable tile (dual logos for Queue etc.)."""
+    icons = icon if isinstance(icon, list) else [icon]
+    icons = [i for i in icons if i]
+    if not icons:
+        icons = ["application-x-executable-symbolic"]
+
+    if len(icons) == 1:
+        image, is_brand = _single_icon_image(icons[0], 26)
+        tile = Gtk.CenterBox()
+        tile.add_css_class("tool-icon")
+        if is_brand:
+            tile.add_css_class("tool-icon-brand")
+        tile.set_halign(Gtk.Align.CENTER)
+        tile.set_valign(Gtk.Align.CENTER)
+        tile.set_hexpand(False)
+        tile.set_vexpand(False)
+        tile.set_size_request(38, 38)
+        tile.set_center_widget(image)
+        return tile
+
+    # Dual / multi brand marks side-by-side
+    row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
+    row.add_css_class("tool-icon")
+    row.add_css_class("tool-icon-brand")
+    row.add_css_class("tool-icon-multi")
+    row.set_halign(Gtk.Align.CENTER)
+    row.set_valign(Gtk.Align.CENTER)
+    row.set_hexpand(False)
+    row.set_vexpand(False)
+    row.set_size_request(56, 38)
+    for name in icons[:3]:
+        image, _ = _single_icon_image(name, 18)
+        row.append(image)
+    return row
 
 
 def _first_existing(*candidates: Path) -> Path | None:
@@ -123,11 +150,19 @@ BROWSER_ARRANGE = _first_existing(
     HOME / "MEGA/IVAC Works/Browser arrange",
 ) or (HOME / "MEGA/IVAC Works/Browser arrange")
 
-# Desktop checkout is "~/GitHub Repository". This laptop tree is
-# "~/Github All Repositories" and must not launch the desktop grid.
-ON_LAPTOP = (HOME / "Github All Repositories").is_dir() and not (
-    HOME / "GitHub Repository"
-).is_dir()
+# Folder name alone cannot tell machines apart anymore.
+# The original desktop is "~/GitHub Repository" (14 windows).
+# This laptop is "~/Github All Repositories" on hostname "PC" (4 windows).
+# Another desktop may use the same "Github All Repositories" tree, so the
+# old folder-only check is commented out — that check treated every such
+# tree as the laptop and launched the 4-window grid.
+# ON_LAPTOP = (HOME / "Github All Repositories").is_dir() and not (
+#     HOME / "GitHub Repository"
+# ).is_dir()
+_HOST = socket.gethostname().split(".")[0].casefold()
+_HAS_DESKTOP_TREE = (HOME / "GitHub Repository").is_dir()
+_HAS_LAPTOP_TREE = (HOME / "Github All Repositories").is_dir()
+ON_LAPTOP = _HOST == "pc" and _HAS_LAPTOP_TREE and not _HAS_DESKTOP_TREE
 # Same Chrome logo and the same button name on both machines.
 # Only the script changes: the laptop grid is 4 windows, the desktop grid is 14.
 ARRANGE_ICON = "chrome-icon.svg"
@@ -149,9 +184,10 @@ LINK_QUEUE = _first_existing(
 ) or (HOME / "GitHub Repository/link-queue")
 
 INVOICE = _first_existing(
+    HOME / "GitHub Repository/invoice to agent",
     HOME / "GitHub Repository/invoice-to-agent",
     HOME / "Github All Repositories/invoice-to-agent",
-) or (HOME / "GitHub Repository/invoice-to-agent")
+) or (HOME / "GitHub Repository/invoice to agent")
 
 PHONE_MGR = PDF_ROOT / "T phone_manager"
 
@@ -186,6 +222,10 @@ window {
 .tool-icon-brand {
   background: #f1f3f5;
   color: transparent;
+}
+.tool-icon-multi {
+  padding: 0 5px;
+  min-width: 56px;
 }
 .row-name {
   font-size: 13px;
@@ -436,7 +476,7 @@ class Tool:
     name: str
     subtitle: str
     kind: str  # daemon | oneshot
-    icon: str = "application-x-executable-symbolic"
+    icon: str | list[str] = "application-x-executable-symbolic"
     match: str = ""
     start_cmd: list[str] = field(default_factory=list)
     cwd: Path | None = None
@@ -573,7 +613,7 @@ def build_tools() -> list[Tool]:
         ),
         Tool(
             id="solver",
-            name="IVAC Open Solver",
+            name="Open Solver",
             subtitle="JS Solver 2.0 UI",
             kind="daemon",
             icon="system-run-symbolic",
@@ -584,7 +624,7 @@ def build_tools() -> list[Tool]:
         ),
         Tool(
             id="restart_bot",
-            name="IVAC Restart Bot",
+            name="Bot Restart",
             subtitle="WebHost · one-shot",
             kind="oneshot",
             icon="view-refresh-symbolic",
@@ -594,7 +634,7 @@ def build_tools() -> list[Tool]:
         ),
         Tool(
             id="restart_panel",
-            name="IVAC Restart Panel",
+            name="Panel Restart",
             subtitle="WebHost · one-shot",
             kind="oneshot",
             icon="view-refresh-symbolic",
@@ -604,13 +644,23 @@ def build_tools() -> list[Tool]:
         ),
         Tool(
             id="browser_arrange",
-            name="Browser Auto Arrange",
+            name="Edge Auto Arrange",
             subtitle=ARRANGE_SUBTITLE,
             kind="oneshot",
             icon=ARRANGE_ICON,
             start_cmd=["bash", str(BROWSER_ARRANGE / ARRANGE_SCRIPT)],
             cwd=BROWSER_ARRANGE,
             required=[BROWSER_ARRANGE / ARRANGE_SCRIPT],
+        ),
+        Tool(
+            id="update_edge",
+            name="Extension Update",
+            subtitle="Tampermonkey → Edge profiles · Edge closed",
+            kind="oneshot",
+            icon=["edge-mark.svg", "tampermonkey-mark.svg"],
+            start_cmd=["/usr/bin/python3", str(BROWSER_ARRANGE / "update_edge_profiles.py")],
+            cwd=BROWSER_ARRANGE,
+            required=[BROWSER_ARRANGE / "update_edge_profiles.py"],
         ),
         Tool(
             id="checkout_solver",
@@ -662,7 +712,7 @@ GROUPS: list[ToolGroup] = [
         id="payment",
         title="Payment browsers",
         style="group-payment",
-        tool_ids=["link_queue", "browser_arrange", "checkout_solver"],
+        tool_ids=["link_queue", "browser_arrange", "update_edge", "checkout_solver"],
         collapsible=False,
         default_expanded=True,
     ),
