@@ -146,32 +146,36 @@ IVAC = _first_existing(
 SOLVER = IVAC / "main_py_bot/JS Solver 2.0"
 SOLVER_PY = _python_for(IVAC, ".venv", ".venv-linux")
 
+# Old desktop keeps MEGA. This i7 desktop keeps the same tree under
+# "~/GitHub Repository/Browser arrange" (i7 desktop.py). First hit wins,
+# so the other PC still uses MEGA when that folder is there.
 BROWSER_ARRANGE = _first_existing(
     HOME / "MEGA/IVAC Works/Browser arrange",
+    HOME / "GitHub Repository/Browser arrange",
 ) or (HOME / "MEGA/IVAC Works/Browser arrange")
 
-# Folder name alone cannot tell machines apart anymore.
-# The original desktop is "~/GitHub Repository" (14 windows).
-# This laptop is "~/Github All Repositories" on hostname "PC" (4 windows).
-# Another desktop may use the same "Github All Repositories" tree, so the
-# old folder-only check is commented out — that check treated every such
-# tree as the laptop and launched the 4-window grid.
-# ON_LAPTOP = (HOME / "Github All Repositories").is_dir() and not (
-#     HOME / "GitHub Repository"
-# ).is_dir()
-_HOST = socket.gethostname().split(".")[0].casefold()
-_HAS_DESKTOP_TREE = (HOME / "GitHub Repository").is_dir()
-_HAS_LAPTOP_TREE = (HOME / "Github All Repositories").is_dir()
-ON_LAPTOP = _HOST == "pc" and _HAS_LAPTOP_TREE and not _HAS_DESKTOP_TREE
-# Same Chrome logo and the same button name on both machines.
-# Only the script changes: the laptop grid is 4 windows, the desktop grid is 14.
-ARRANGE_ICON = "chrome-icon.svg"
+# One laptop, two desktops. Same button; only the script changes.
+#   Laptop:      ~/Github All Repositories, and no ~/GitHub Repository → Edge × 4
+#   i7 desktop:  no MEGA arrange folder, i7 desktop.py is present → Edge × 14
+#   Old desktop: MEGA arrange folder is present → Edge × 14
+ON_LAPTOP = (HOME / "Github All Repositories").is_dir() and not (
+    HOME / "GitHub Repository"
+).is_dir()
+ON_I7 = (BROWSER_ARRANGE / "i7 desktop.py").is_file() and not (
+    HOME / "MEGA/IVAC Works/Browser arrange"
+).is_dir()
 if ON_LAPTOP:
-    ARRANGE_SCRIPT = "Browser-Auto-Arrange-Laptop.sh"
-    ARRANGE_SUBTITLE = "Edge × 4"
+    ARRANGE_CMD = ["bash", str(BROWSER_ARRANGE / "Browser-Auto-Arrange-Laptop.sh")]
+    ARRANGE_SUBTITLE = "Edge × 4 · laptop"
+    ARRANGE_ICON = "edge-mark.svg"
+elif ON_I7:
+    ARRANGE_CMD = ["/usr/bin/python3", str(BROWSER_ARRANGE / "i7 desktop.py")]
+    ARRANGE_SUBTITLE = "Edge × 14 · i7"
+    ARRANGE_ICON = "edge-mark.svg"
 else:
-    ARRANGE_SCRIPT = "Browser-Auto-Arrange.sh"
+    ARRANGE_CMD = ["bash", str(BROWSER_ARRANGE / "Browser-Auto-Arrange.sh")]
     ARRANGE_SUBTITLE = "Edge × 14"
+    ARRANGE_ICON = "edge-mark.svg"
 
 BROWSER_BOT = _first_existing(
     HOME / "GitHub Repository/ivac-dgepay-confirm",
@@ -648,9 +652,9 @@ def build_tools() -> list[Tool]:
             subtitle=ARRANGE_SUBTITLE,
             kind="oneshot",
             icon=ARRANGE_ICON,
-            start_cmd=["bash", str(BROWSER_ARRANGE / ARRANGE_SCRIPT)],
+            start_cmd=ARRANGE_CMD,
             cwd=BROWSER_ARRANGE,
-            required=[BROWSER_ARRANGE / ARRANGE_SCRIPT],
+            required=[Path(ARRANGE_CMD[-1])],
         ),
         Tool(
             id="update_edge",
