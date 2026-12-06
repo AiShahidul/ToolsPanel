@@ -160,12 +160,13 @@ BROWSER_ARRANGE = _first_existing(
     HOME / "GitHub Repository/Browser arrange",
 ) or (HOME / "MEGA/IVAC Works/Browser arrange")
 
-# Desktop checkout is "~/GitHub Repository". This laptop tree is
-# "~/Github All Repositories" and must not launch the desktop grid.
+# One laptop, two desktops. Same button; only the script changes.
+#   Laptop:      ~/Github All Repositories, and no ~/GitHub Repository → Edge × 4
+#   i7 desktop:  no MEGA arrange folder, i7 desktop.py is present → Edge × 14
+#   Old desktop: MEGA arrange folder is present → Edge × 14
 ON_LAPTOP = (HOME / "Github All Repositories").is_dir() and not (
     HOME / "GitHub Repository"
 ).is_dir()
-# i7 only when the new script is here and the old MEGA arrange folder is not.
 ON_I7 = (BROWSER_ARRANGE / "i7 desktop.py").is_file() and not (
     HOME / "MEGA/IVAC Works/Browser arrange"
 ).is_dir()
@@ -564,6 +565,17 @@ class Tool:
 def build_tools() -> list[Tool]:
     tools = [
         Tool(
+            id="link_queue",
+            name="Link Queue",
+            subtitle="localhost:8792",
+            kind="daemon",
+            icon="view-list-symbolic",
+            match="link-queue/queue_server.py",
+            start_cmd=["/usr/bin/python3", str(LINK_QUEUE / "queue_server.py")],
+            cwd=LINK_QUEUE,
+            required=[LINK_QUEUE / "queue_server.py"],
+        ),
+        Tool(
             id="pdf_mapper",
             name="PDF Folder Mapper",
             subtitle="localhost:5057",
@@ -673,17 +685,6 @@ def build_tools() -> list[Tool]:
             required=[BROWSER_ARRANGE / "update_edge_profiles.py"],
         ),
         Tool(
-            id="link_queue",
-            name="Link Queue",
-            subtitle="Firebase links · localhost:8792",
-            kind="daemon",
-            icon=["firebase-mark.svg", "payment-link-mark.svg"],
-            match="link-queue/queue_server.py",
-            start_cmd=[str(SOLVER_PY), str(LINK_QUEUE / "queue_server.py")],
-            cwd=LINK_QUEUE,
-            required=[LINK_QUEUE / "queue_server.py"],
-        ),
-        Tool(
             id="checkout_solver",
             name="Checkout Checker",
             subtitle="localhost:8771",
@@ -733,7 +734,7 @@ GROUPS: list[ToolGroup] = [
         id="payment",
         title="Payment browsers",
         style="group-payment",
-        tool_ids=["browser_arrange", "update_edge", "link_queue", "checkout_solver"],
+        tool_ids=["link_queue", "browser_arrange", "update_edge", "checkout_solver"],
         collapsible=False,
         default_expanded=True,
     ),
