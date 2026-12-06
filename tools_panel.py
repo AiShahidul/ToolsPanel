@@ -137,7 +137,13 @@ PDF_ROOT = _first_existing(
     HOME / "MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit",
 ) or (HOME / "MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit")
 PDF_UTIL = PDF_ROOT / "Z Utilities"
-PDF_PY = _python_for(PDF_ROOT, ".venv-linux", ".venv")
+# Flask/PyMuPDF venv lives outside MEGA so it does not sync. Falls back to the project venv.
+PDF_TOOLS_VENV_PY = HOME / ".venvs/ivac-pdf-tools/bin/python"
+PDF_PY = (
+    PDF_TOOLS_VENV_PY
+    if PDF_TOOLS_VENV_PY.is_file()
+    else _python_for(PDF_ROOT, ".venv-linux", ".venv")
+)
 
 IVAC = _first_existing(
     HOME / "GitHub Repository/IVAC-BOT-2.0",
@@ -615,6 +621,18 @@ def build_tools() -> list[Tool]:
             required=[SOLVER / "ui.py"],
         ),
         Tool(
+            id="browser_solver",
+            name="Browser Solver",
+            subtitle="localhost:8772",
+            kind="daemon",
+            icon="web-browser-symbolic",
+            match=str(SOLVER / "engine/live/har_ingest.py"),
+            start_cmd=[str(SOLVER_PY), str(SOLVER / "engine/live/har_ingest.py")],
+            cwd=SOLVER,
+            required=[SOLVER / "engine/live/har_ingest.py"],
+            url="http://127.0.0.1:8772",
+        ),
+        Tool(
             id="restart_bot",
             name="Bot Restart",
             subtitle="WebHost · one-shot",
@@ -646,7 +664,7 @@ def build_tools() -> list[Tool]:
         ),
         Tool(
             id="update_edge",
-            name="Extension Update",
+            name="Tampermonkey Update",
             subtitle="Tampermonkey → Edge profiles · Edge closed",
             kind="oneshot",
             icon=["edge-mark.svg", "tampermonkey-mark.svg"],
@@ -723,7 +741,7 @@ GROUPS: list[ToolGroup] = [
         id="ivac",
         title="IVAC / Solver",
         style="group-ivac",
-        tool_ids=["solver", "restart_bot", "restart_panel"],
+        tool_ids=["solver", "browser_solver", "restart_bot", "restart_panel"],
         collapsible=False,
         default_expanded=True,
     ),
