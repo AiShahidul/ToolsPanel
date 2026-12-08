@@ -118,88 +118,102 @@ def _tool_icon_widget(icon: str | list[str]) -> Gtk.Widget:
     return row
 
 
-def _first_existing(*candidates: Path) -> Path | None:
-    for path in candidates:
-        if path.is_file() or path.is_dir():
-            return path
-    return None
+# All three PCs stay in the file. The logged-in user picks one, so the same
+# copy works from GitHub on every machine. Delete a line to drop that tool.
+
+PCS = {
+    # Main desktop
+    "shahidul": {
+        "pdf_py": "/home/shahidul/.venvs/ivac-pdf-tools/bin/python",
+        "solver_py": "/home/shahidul/GitHub Repository/IVAC-BOT-2.0/.venv/bin/python",
+        "checkout_py": "/home/shahidul/GitHub Repository/ivac-dgepay-confirm/.venv/bin/python",
+        "arrange_subtitle": "Edge × 14 · i7",
+        "links": {
+            "link_queue": "/home/shahidul/GitHub Repository/link-queue/queue_server.py",
+            "browser_arrange": "/home/shahidul/GitHub Repository/Browser arrange/i7 desktop.py",
+            "pdf_gid_server": "/home/shahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_gid_file_server.py",
+            "update_edge": "/home/shahidul/GitHub Repository/Browser arrange/update_edge_profiles.py",
+            "checkout_solver": "/home/shahidul/GitHub Repository/ivac-dgepay-confirm/checkout-solver/ui.py",
+            "solver": "/home/shahidul/GitHub Repository/IVAC-BOT-2.0/main_py_bot/JS Solver 2.0/ui.py",
+            "browser_solver": "/home/shahidul/GitHub Repository/IVAC-BOT-2.0/main_py_bot/JS Solver 2.0/engine/live/har_ingest.py",
+            "restart_bot": "/home/shahidul/GitHub Repository/IVAC-BOT-2.0/Restart_Bot.sh",
+            "restart_panel": "/home/shahidul/GitHub Repository/IVAC-BOT-2.0/Restart_Panel.sh",
+            "pdf_mapper": "/home/shahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_folder_mapper_web.py",
+            "pdf_upload": "/home/shahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_server_upload_web.py",
+            "folder_rename": "/home/shahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/folder_map_rename_web.py",
+            "phone_manager": "/home/shahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/T phone_manager/app.py",
+            "invoice_to_agent": "/home/shahidul/GitHub Repository/invoice-to-agent/run_invoice_to_agent.sh",
+        },
+    },
+    # Old desktop
+    "aishahidul": {
+        "pdf_py": "/home/aishahidul/.venvs/ivac-pdf-tools/bin/python",
+        "solver_py": "/home/aishahidul/GitHub Repository/IVAC-BOT-2.0/.venv/bin/python",
+        "checkout_py": "/home/aishahidul/GitHub Repository/ivac-dgepay-confirm/.venv/bin/python",
+        "arrange_subtitle": "Edge × 14",
+        "links": {
+            "link_queue": "/home/aishahidul/GitHub Repository/link-queue/queue_server.py",
+            "browser_arrange": "/home/aishahidul/MEGA/IVAC Works/Browser arrange/Browser-Auto-Arrange.sh",
+            "pdf_gid_server": "/home/aishahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_gid_file_server.py",
+            "update_edge": "/home/aishahidul/MEGA/IVAC Works/Browser arrange/update_edge_profiles.py",
+            "checkout_solver": "/home/aishahidul/GitHub Repository/ivac-dgepay-confirm/checkout-solver/ui.py",
+            "solver": "/home/aishahidul/GitHub Repository/IVAC-BOT-2.0/main_py_bot/JS Solver 2.0/ui.py",
+            "browser_solver": "/home/aishahidul/GitHub Repository/IVAC-BOT-2.0/main_py_bot/JS Solver 2.0/engine/live/har_ingest.py",
+            "restart_bot": "/home/aishahidul/GitHub Repository/IVAC-BOT-2.0/Restart_Bot.sh",
+            "restart_panel": "/home/aishahidul/GitHub Repository/IVAC-BOT-2.0/Restart_Panel.sh",
+            "pdf_mapper": "/home/aishahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_folder_mapper_web.py",
+            "pdf_upload": "/home/aishahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_server_upload_web.py",
+            "folder_rename": "/home/aishahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/folder_map_rename_web.py",
+            "phone_manager": "/home/aishahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/T phone_manager/app.py",
+            "invoice_to_agent": "/home/aishahidul/GitHub Repository/invoice-to-agent/run_invoice_to_agent.sh",
+        },
+    },
+    # Laptop
+    "safwan": {
+        "pdf_py": "/home/safwan/.venvs/ivac-pdf-tools/bin/python",
+        "solver_py": "/home/safwan/Github All Repositories/IVAC-BOT-2.0/.venv/bin/python",
+        "checkout_py": "/home/safwan/Github All Repositories/ivac-dgepay-confirm/.venv/bin/python",
+        "arrange_subtitle": "Edge × 4 · laptop",
+        "links": {
+            "link_queue": "/home/safwan/Github All Repositories/link-queue/queue_server.py",
+            "browser_arrange": "/home/safwan/Github All Repositories/Browser arrange/Browser-Auto-Arrange-Laptop.sh",
+            "pdf_gid_server": "/home/safwan/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_gid_file_server.py",
+            "update_edge": "/home/safwan/Github All Repositories/Browser arrange/update_edge_profiles.py",
+            "checkout_solver": "/home/safwan/Github All Repositories/ivac-dgepay-confirm/checkout-solver/ui.py",
+            "solver": "/home/safwan/Github All Repositories/IVAC-BOT-2.0/main_py_bot/JS Solver 2.0/ui.py",
+            "browser_solver": "/home/safwan/Github All Repositories/IVAC-BOT-2.0/main_py_bot/JS Solver 2.0/engine/live/har_ingest.py",
+            "restart_bot": "/home/safwan/Github All Repositories/IVAC-BOT-2.0/Restart_Bot.sh",
+            "restart_panel": "/home/safwan/Github All Repositories/IVAC-BOT-2.0/Restart_Panel.sh",
+            "pdf_mapper": "/home/safwan/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_folder_mapper_web.py",
+            "pdf_upload": "/home/safwan/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_server_upload_web.py",
+            "folder_rename": "/home/safwan/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/folder_map_rename_web.py",
+            "phone_manager": "/home/safwan/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/T phone_manager/app.py",
+            "invoice_to_agent": "/home/safwan/Github All Repositories/invoice-to-agent/run_invoice_to_agent.sh",
+        },
+    },
+}
+
+_PC = PCS.get(HOME.name, PCS["shahidul"])
+PDF_PY = _PC["pdf_py"]
+SOLVER_PY = _PC["solver_py"]
+CHECKOUT_PY = _PC["checkout_py"]
+ARRANGE_SUBTITLE = _PC["arrange_subtitle"]
+LINKS = _PC["links"]
+
+ARRANGE_ICON = "edge-mark.svg"
 
 
-def _python_for(project: Path, *venv_names: str) -> Path:
-    for name in venv_names:
-        cand = project / name / "bin" / "python"
-        if cand.is_file():
-            return cand
-    return Path("/usr/bin/python3")
+def _link(tool_id: str) -> Path | None:
+    raw = LINKS.get(tool_id)
+    if not raw:
+        return None
+    return Path(raw)
 
 
-PDF_ROOT = _first_existing(
-    HOME / "MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit",
-) or (HOME / "MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit")
-PDF_UTIL = PDF_ROOT / "Z Utilities"
-# Flask/PyMuPDF venv lives outside MEGA so it does not sync. Falls back to the project venv.
-PDF_TOOLS_VENV_PY = HOME / ".venvs/ivac-pdf-tools/bin/python"
-PDF_PY = (
-    PDF_TOOLS_VENV_PY
-    if PDF_TOOLS_VENV_PY.is_file()
-    else _python_for(PDF_ROOT, ".venv-linux", ".venv")
-)
-
-IVAC = _first_existing(
-    HOME / "GitHub Repository/IVAC-BOT-2.0",
-    HOME / "Github All Repositories/IVAC-BOT-2.0",
-) or (HOME / "GitHub Repository/IVAC-BOT-2.0")
-SOLVER = IVAC / "main_py_bot/JS Solver 2.0"
-SOLVER_PY = _python_for(IVAC, ".venv", ".venv-linux")
-
-# Old desktop keeps MEGA. This i7 desktop keeps the same tree under
-# "~/GitHub Repository/Browser arrange" (i7 desktop.py). First hit wins,
-# so the other PC still uses MEGA when that folder is there.
-BROWSER_ARRANGE = _first_existing(
-    HOME / "MEGA/IVAC Works/Browser arrange",
-    HOME / "GitHub Repository/Browser arrange",
-) or (HOME / "MEGA/IVAC Works/Browser arrange")
-
-# One laptop, two desktops. Same button; only the script changes.
-#   Laptop:      ~/Github All Repositories, and no ~/GitHub Repository → Edge × 4
-#   i7 desktop:  no MEGA arrange folder, i7 desktop.py is present → Edge × 14
-#   Old desktop: MEGA arrange folder is present → Edge × 14
-ON_LAPTOP = (HOME / "Github All Repositories").is_dir() and not (
-    HOME / "GitHub Repository"
-).is_dir()
-ON_I7 = (BROWSER_ARRANGE / "i7 desktop.py").is_file() and not (
-    HOME / "MEGA/IVAC Works/Browser arrange"
-).is_dir()
-if ON_LAPTOP:
-    ARRANGE_CMD = ["bash", str(BROWSER_ARRANGE / "Browser-Auto-Arrange-Laptop.sh")]
-    ARRANGE_SUBTITLE = "Edge × 4 · laptop"
-    ARRANGE_ICON = "edge-mark.svg"
-elif ON_I7:
-    ARRANGE_CMD = ["/usr/bin/python3", str(BROWSER_ARRANGE / "i7 desktop.py")]
-    ARRANGE_SUBTITLE = "Edge × 14 · i7"
-    ARRANGE_ICON = "edge-mark.svg"
-else:
-    ARRANGE_CMD = ["bash", str(BROWSER_ARRANGE / "Browser-Auto-Arrange.sh")]
-    ARRANGE_SUBTITLE = "Edge × 14"
-    ARRANGE_ICON = "edge-mark.svg"
-
-BROWSER_BOT = _first_existing(
-    HOME / "GitHub Repository/ivac-dgepay-confirm",
-    HOME / "Github All Repositories/ivac-dgepay-confirm",
-) or (HOME / "GitHub Repository/ivac-dgepay-confirm")
-
-LINK_QUEUE = _first_existing(
-    HOME / "GitHub Repository/link-queue",
-    HOME / "Github All Repositories/link-queue",
-) or (HOME / "GitHub Repository/link-queue")
-
-INVOICE = _first_existing(
-    HOME / "GitHub Repository/invoice to agent",
-    HOME / "GitHub Repository/invoice-to-agent",
-    HOME / "Github All Repositories/invoice-to-agent",
-) or (HOME / "GitHub Repository/invoice to agent")
-
-PHONE_MGR = PDF_ROOT / "T phone_manager"
+def _arrange_cmd(script: Path) -> list[str]:
+    if script.suffix == ".py":
+        return ["/usr/bin/python3", str(script)]
+    return ["bash", str(script)]
 
 CSS = """
 window {
@@ -563,167 +577,207 @@ class Tool:
 
 
 def build_tools() -> list[Tool]:
-    tools = [
-        Tool(
+    """Buttons come from LINKS. A commented-out link is not shown."""
+    tools: list[Tool] = []
+
+    link = _link("link_queue")
+    if link is not None:
+        tools.append(Tool(
             id="link_queue",
             name="Link Queue",
             subtitle="localhost:8792",
             kind="daemon",
             icon="queue-mark.svg",
             match="link-queue/queue_server.py",
-            start_cmd=["/usr/bin/python3", str(LINK_QUEUE / "queue_server.py")],
-            cwd=LINK_QUEUE,
-            required=[LINK_QUEUE / "queue_server.py"],
-        ),
-        Tool(
+            start_cmd=["/usr/bin/python3", str(link)],
+            cwd=link.parent,
+            required=[link],
+        ))
+
+    link = _link("pdf_mapper")
+    if link is not None:
+        tools.append(Tool(
             id="pdf_mapper",
             name="PDF Folder Mapper",
             subtitle="localhost:5057",
             kind="daemon",
             icon="view-paged-symbolic",
             match="pdf_folder_mapper_web.py",
-            start_cmd=[str(PDF_PY), str(PDF_UTIL / "pdf_folder_mapper_web.py")],
-            cwd=PDF_UTIL,
-            required=[PDF_UTIL / "pdf_folder_mapper_web.py"],
-        ),
-        Tool(
+            start_cmd=[PDF_PY, str(link)],
+            cwd=link.parent,
+            required=[link],
+        ))
+
+    link = _link("pdf_upload")
+    if link is not None:
+        tools.append(Tool(
             id="pdf_upload",
             name="PDF Server Upload",
             subtitle="localhost:5058",
             kind="daemon",
             icon="send-to-symbolic",
             match="pdf_server_upload_web.py",
-            start_cmd=[str(PDF_PY), str(PDF_UTIL / "pdf_server_upload_web.py")],
-            cwd=PDF_UTIL,
-            required=[PDF_UTIL / "pdf_server_upload_web.py"],
-        ),
-        Tool(
+            start_cmd=[PDF_PY, str(link)],
+            cwd=link.parent,
+            required=[link],
+        ))
+
+    link = _link("folder_rename")
+    if link is not None:
+        tools.append(Tool(
             id="folder_rename",
             name="Folder MAP Rename",
             subtitle="localhost:5059",
             kind="daemon",
             icon="document-edit-symbolic",
             match="folder_map_rename_web.py",
-            start_cmd=[str(PDF_PY), str(PDF_UTIL / "folder_map_rename_web.py")],
-            cwd=PDF_UTIL,
-            required=[PDF_UTIL / "folder_map_rename_web.py"],
-        ),
-        Tool(
+            start_cmd=[PDF_PY, str(link)],
+            cwd=link.parent,
+            required=[link],
+        ))
+
+    link = _link("phone_manager")
+    if link is not None:
+        tools.append(Tool(
             id="phone_manager",
             name="Phone Manager",
             subtitle="localhost:5056",
             kind="daemon",
             icon="phone-symbolic",
             match="T phone_manager/app.py",
-            start_cmd=[str(PDF_PY), str(PHONE_MGR / "app.py")],
-            cwd=PHONE_MGR,
-            required=[PHONE_MGR / "app.py"],
+            start_cmd=[PDF_PY, str(link)],
+            cwd=link.parent,
+            required=[link],
             url="http://127.0.0.1:5056",
             env_extra={"MT_NO_BROWSER": "1"},
-        ),
-        Tool(
+        ))
+
+    link = _link("pdf_gid_server")
+    if link is not None:
+        tools.append(Tool(
             id="pdf_gid_server",
             name="PDF GID Server",
             subtitle="localhost:5070 (userscript loader)",
             kind="daemon",
             icon="pdf-gid-mark.svg",
             match="pdf_gid_file_server.py",
-            start_cmd=[str(PDF_PY), str(PDF_UTIL / "pdf_gid_file_server.py")],
-            cwd=PDF_UTIL,
-            required=[PDF_UTIL / "pdf_gid_file_server.py"],
+            start_cmd=[PDF_PY, str(link)],
+            cwd=link.parent,
+            required=[link],
             url="http://127.0.0.1:5070/ping",
-        ),
-        Tool(
+        ))
+
+    link = _link("solver")
+    if link is not None:
+        tools.append(Tool(
             id="solver",
             name="Open Solver",
             subtitle="JS Solver 2.0 UI",
             kind="daemon",
             icon="system-run-symbolic",
-            match=str(SOLVER / "ui.py"),
-            start_cmd=[str(SOLVER_PY), str(SOLVER / "ui.py")],
-            cwd=SOLVER,
-            required=[SOLVER / "ui.py"],
-        ),
-        Tool(
+            match=str(link),
+            start_cmd=[SOLVER_PY, str(link)],
+            cwd=link.parent,
+            required=[link],
+        ))
+
+    link = _link("browser_solver")
+    if link is not None:
+        tools.append(Tool(
             id="browser_solver",
             name="Browser Solver",
             subtitle="localhost:8772",
             kind="daemon",
             icon="web-browser-symbolic",
-            match=str(SOLVER / "engine/live/har_ingest.py"),
-            start_cmd=[str(SOLVER_PY), str(SOLVER / "engine/live/har_ingest.py")],
-            cwd=SOLVER,
-            required=[SOLVER / "engine/live/har_ingest.py"],
+            match=str(link),
+            start_cmd=[SOLVER_PY, str(link)],
+            cwd=link.parents[2],
+            required=[link],
             url="http://127.0.0.1:8772",
-        ),
-        Tool(
+        ))
+
+    link = _link("restart_bot")
+    if link is not None:
+        tools.append(Tool(
             id="restart_bot",
             name="Bot Restart",
             subtitle="WebHost · one-shot",
             kind="oneshot",
             icon="view-refresh-symbolic",
-            start_cmd=["bash", str(IVAC / "Restart_Bot.sh")],
-            cwd=IVAC,
-            required=[IVAC / "Restart_Bot.sh"],
-        ),
-        Tool(
+            start_cmd=["bash", str(link)],
+            cwd=link.parent,
+            required=[link],
+        ))
+
+    link = _link("restart_panel")
+    if link is not None:
+        tools.append(Tool(
             id="restart_panel",
             name="Panel Restart",
             subtitle="WebHost · one-shot",
             kind="oneshot",
             icon="view-refresh-symbolic",
-            start_cmd=["bash", str(IVAC / "Restart_Panel.sh")],
-            cwd=IVAC,
-            required=[IVAC / "Restart_Panel.sh"],
-        ),
-        Tool(
+            start_cmd=["bash", str(link)],
+            cwd=link.parent,
+            required=[link],
+        ))
+
+    link = _link("browser_arrange")
+    if link is not None:
+        tools.append(Tool(
             id="browser_arrange",
             name="Edge Auto Arrange",
             subtitle=ARRANGE_SUBTITLE,
             kind="oneshot",
             icon=ARRANGE_ICON,
-            start_cmd=ARRANGE_CMD,
-            cwd=BROWSER_ARRANGE,
-            required=[Path(ARRANGE_CMD[-1])],
-        ),
-        Tool(
+            start_cmd=_arrange_cmd(link),
+            cwd=link.parent,
+            required=[link],
+        ))
+
+    link = _link("update_edge")
+    if link is not None:
+        tools.append(Tool(
             id="update_edge",
             name="Tampermonkey Update",
             subtitle="Payment + IVAC Automation → Edge · Edge closed",
             kind="oneshot",
             icon=["edge-mark.svg", "tampermonkey-mark.svg"],
-            start_cmd=["/usr/bin/python3", str(BROWSER_ARRANGE / "update_edge_profiles.py")],
-            cwd=BROWSER_ARRANGE,
-            required=[BROWSER_ARRANGE / "update_edge_profiles.py"],
-        ),
-        Tool(
+            start_cmd=["/usr/bin/python3", str(link)],
+            cwd=link.parent,
+            required=[link],
+        ))
+
+    link = _link("checkout_solver")
+    if link is not None:
+        tools.append(Tool(
             id="checkout_solver",
             name="Checkout Checker",
             subtitle="localhost:8771",
             kind="daemon",
             icon="dgepay-mark.png",
             match="checkout-solver/ui.py",
-            start_cmd=[
-                str(_python_for(BROWSER_BOT, ".venv", ".venv-linux")),
-                str(BROWSER_BOT / "checkout-solver" / "ui.py"),
-            ],
-            cwd=BROWSER_BOT / "checkout-solver",
-            required=[BROWSER_BOT / "checkout-solver" / "ui.py"],
+            start_cmd=[CHECKOUT_PY, str(link)],
+            cwd=link.parent,
+            required=[link],
             url="http://127.0.0.1:8771",
             env_extra={"CHECKOUT_NO_BROWSER": "1"},
-        ),
-        Tool(
+        ))
+
+    link = _link("invoice_to_agent")
+    if link is not None:
+        tools.append(Tool(
             id="invoice_to_agent",
             name="Invoice to Agent",
             subtitle="localhost:8765",
             kind="daemon",
             icon="x-office-document-symbolic",
             match="invoice_to_agent.py",
-            start_cmd=["bash", str(INVOICE / "run_invoice_to_agent.sh")],
-            cwd=INVOICE,
-            required=[INVOICE / "run_invoice_to_agent.sh"],
-        ),
-    ]
+            start_cmd=["bash", str(link)],
+            cwd=link.parent,
+            required=[link],
+        ))
+
     return tools
 
 
