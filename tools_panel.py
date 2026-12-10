@@ -145,27 +145,21 @@ PCS = {
             "invoice_to_agent": "/home/shahidul/GitHub Repository/invoice-to-agent/run_invoice_to_agent.sh",
         },
     },
-    # Old desktop
+    # Old desktop — those tools are omitted here, so this PC does not show them.
     "aishahidul": {
         "pdf_py": "/home/aishahidul/.venvs/ivac-pdf-tools/bin/python",
         "solver_py": "/home/aishahidul/GitHub Repository/IVAC-BOT-2.0/.venv/bin/python",
         "checkout_py": "/home/aishahidul/GitHub Repository/ivac-dgepay-confirm/.venv/bin/python",
-        "arrange_subtitle": "Edge × 14",
+        "arrange_subtitle": "Edge × 4",
         "links": {
             "link_queue": "/home/aishahidul/GitHub Repository/link-queue/queue_server.py",
-            "browser_arrange": "/home/aishahidul/MEGA/IVAC Works/Browser arrange/Browser-Auto-Arrange.sh",
-            "pdf_gid_server": "/home/aishahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_gid_file_server.py",
-            "update_edge": "/home/aishahidul/MEGA/IVAC Works/Browser arrange/update_edge_profiles.py",
-            "checkout_solver": "/home/aishahidul/GitHub Repository/ivac-dgepay-confirm/checkout-solver/ui.py",
-            "solver": "/home/aishahidul/GitHub Repository/IVAC-BOT-2.0/main_py_bot/JS Solver 2.0/ui.py",
-            "browser_solver": "/home/aishahidul/GitHub Repository/IVAC-BOT-2.0/main_py_bot/JS Solver 2.0/engine/live/har_ingest.py",
-            "restart_bot": "/home/aishahidul/GitHub Repository/IVAC-BOT-2.0/Restart_Bot.sh",
-            "restart_panel": "/home/aishahidul/GitHub Repository/IVAC-BOT-2.0/Restart_Panel.sh",
-            "pdf_mapper": "/home/aishahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_folder_mapper_web.py",
-            "pdf_upload": "/home/aishahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/pdf_server_upload_web.py",
-            "folder_rename": "/home/aishahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/Z Utilities/folder_map_rename_web.py",
-            "phone_manager": "/home/aishahidul/MEGA/Google Drive (ivac AiShahidul)/Python _Forder_PDF_Edit/T phone_manager/app.py",
-            "invoice_to_agent": "/home/aishahidul/GitHub Repository/invoice-to-agent/run_invoice_to_agent.sh",
+            "browser_arrange": "/home/aishahidul/GitHub Repository/browser-arrange/Browser-Auto-Arrange.sh",
+            "pdf_gid_server": "/home/aishahidul/MEGA/Z Utilities/pdf_gid_file_server.py",
+            "update_edge": "/home/aishahidul/GitHub Repository/browser-arrange/update_edge_profiles.py",
+            "pdf_mapper": "/home/aishahidul/MEGA/Z Utilities/pdf_folder_mapper_web.py",
+            "pdf_upload": "/home/aishahidul/MEGA/Z Utilities/pdf_server_upload_web.py",
+            "folder_rename": "/home/aishahidul/MEGA/Z Utilities/folder_map_rename_web.py",
+            "phone_manager": "/home/aishahidul/MEGA/T phone_manager/app.py",
         },
     },
     # Laptop
@@ -795,6 +789,7 @@ class ToolGroup:
 
 
 # Order: payment browsers on top, IVAC in the middle, PDF/phone last.
+# A tool is shown only when this PC's links include it.
 GROUPS: list[ToolGroup] = [
     ToolGroup(
         id="payment",
@@ -1420,6 +1415,8 @@ class ToolsPanel(Adw.ApplicationWindow):
         by_id = {tool.id: tool for tool in TOOLS}
         for group in GROUPS:
             tools = [by_id[tool_id] for tool_id in group.tool_ids if tool_id in by_id]
+            if not tools:
+                continue
             expanded = True if not group.collapsible else self._group_state.get(
                 group.id, group.default_expanded
             )
