@@ -734,7 +734,7 @@ def build_tools() -> list[Tool]:
         tools.append(Tool(
             id="update_edge",
             name="Tampermonkey Update",
-            subtitle="Payment + IVAC Automation → Edge · Edge closed",
+            subtitle="TM scripts + unpacked exts (HAR…) → all Edge · Edge closed",
             kind="oneshot",
             icon=["edge-mark.svg", "tampermonkey-mark.svg"],
             start_cmd=["/usr/bin/python3", str(link)],
